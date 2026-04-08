@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card form-card">
+    <h2>Registrar doação</h2>
+    <p>Informe como deseja apoiar o projeto.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alerta {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" enctype="multipart/form-data">
+        <label for="nome">Nome *</label>
+        <input type="text" id="nome" name="nome" required>
+
+        <label for="contato">Contato (telefone ou e-mail) *</label>
+        <input type="text" id="contato" name="contato" placeholder="Telefone, e-mail ou WhatsApp" required>
+
+        <label for="tipo_doacao">Tipo de doação *</label>
+        <select id="tipo_doacao" name="tipo_doacao" required>
+            <option value="">Selecione</option>
+            <option value="Itens de higiene">Itens de higiene</option>
+            <option value="Serviço voluntário">Serviço voluntário</option>
+            <option value="Apoio financeiro">Apoio financeiro</option>
+            <option value="Outro">Outro</option>
+        </select>
+
+        <!-- Campos extras — visíveis apenas para Apoio financeiro (TAREFA 1) -->
+        <div id="campos-financeiro" style="display:none;">
+            <label for="valor">Valor (R$) *</label>
+            <input type="number" id="valor" name="valor" min="0.01" step="0.01" placeholder="Ex: 50.00">
+
+            <label for="comprovante">Comprovante (imagem ou PDF) *</label>
+            <input type="file" id="comprovante" name="comprovante" accept="image/*,.pdf">
+        </div>
+
+        <label for="descricao">Descrição *</label>
+        <textarea id="descricao" name="descricao" rows="4" placeholder="Descreva o que deseja doar" required></textarea>
+
+        <button class="btn" type="submit">Registrar doação</button>
+    </form>
+
+    <div class="pix-box">
+        <h3>PIX do projeto</h3>
+        <p><strong>Chave PIX:</strong> exemplo@instituto.org</p>
+        <p>Para doações financeiras, utilize o formulário acima com o comprovante de transferência.</p>
+    </div>
+</section>
+
+<script>
+    (function () {
+        var select = document.getElementById('tipo_doacao');
+        var camposFinanceiro = document.getElementById('campos-financeiro');
+        var inputValor = document.getElementById('valor');
+        var inputComprovante = document.getElementById('comprovante');
+
+        function toggleFinanceiro() {
+            var isFinanceiro = select.value === 'Apoio financeiro';
+            camposFinanceiro.style.display = isFinanceiro ? 'grid' : 'none';
+            if (isFinanceiro) {
+                camposFinanceiro.style.gap = '12px';
+            }
+            inputValor.required = isFinanceiro;
+            inputComprovante.required = isFinanceiro;
+        }
+
+        select.addEventListener('change', toggleFinanceiro);
+        toggleFinanceiro(); // estado inicial
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card destaque">
+    <h2>Relatório Geral</h2>
+    <p>Quantitativo de voluntários e doações por período.</p>
+    <div class="acoes">
+        <a class="btn secundario" href="{{ url_for('admin') }}">← Voltar ao painel</a>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h3>Voluntários por mês</h3>
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Mês/Ano</th><th>Quantidade</th></tr>
+                </thead>
+                <tbody>
+                    {% for mes, qtd in vol_mes %}
+                    <tr><td>{{ mes }}</td><td>{{ qtd }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">Nenhum registro.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Voluntários por ano</h3>
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Ano</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for ano, qtd in vol_ano %}
+                    <tr><td>{{ ano }}</td><td>{{ qtd }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">Nenhum registro.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h3>Doações por mês</h3>
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Mês/Ano</th><th>Quantidade</th></tr>
+                </thead>
+                <tbody>
+                    {% for mes, qtd in do_mes %}
+                    <tr><td>{{ mes }}</td><td>{{ qtd }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">Nenhum registro.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Doações por ano</h3>
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Ano</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for ano, qtd in do_ano %}
+                    <tr><td>{{ ano }}</td><td>{{ qtd }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">Nenhum registro.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card destaque">
+    <h2>Relatório Financeiro</h2>
+    <p>Resumo de doações do tipo <strong>Apoio financeiro</strong>.</p>
+    <div class="acoes">
+        <a class="btn secundario" href="{{ url_for('admin') }}">← Voltar ao painel</a>
+    </div>
+</section>
+
+<section class="card">
+    <h3>Por mês</h3>
+    <div class="tabela-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mês/Ano</th>
+                    <th>Qtd. Doações</th>
+                    <th>Total (R$)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mes, dados in por_mes %}
+                <tr>
+                    <td>{{ mes }}</td>
+                    <td>{{ dados.quantidade }}</td>
+                    <td>R$ {{ "%.2f"|format(dados.total) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">Nenhuma doação financeira registrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <h3>Por ano</h3>
+    <div class="tabela-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ano</th>
+                    <th>Qtd. Doações</th>
+                    <th>Total (R$)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ano, dados in por_ano %}
+                <tr>
+                    <td>{{ ano }}</td>
+                    <td>{{ dados.quantidade }}</td>
+                    <td>R$ {{ "%.2f"|format(dados.total) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">Nenhum dado anual disponível.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

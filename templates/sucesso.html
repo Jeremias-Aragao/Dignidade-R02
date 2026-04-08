@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card destaque" style="text-align:center; padding:40px;">
+    {% if tipo == "pagamento_mp" %}
+        <h2>✅ Pagamento confirmado!</h2>
+        <p>Seu pagamento foi aprovado. Muito obrigado pela sua doação via Mercado Pago!</p>
+    {% elif tipo == "pagamento_falha" %}
+        <h2>❌ Pagamento não concluído</h2>
+        <p>Ocorreu um problema com o pagamento. Tente novamente ou escolha outra forma de doação.</p>
+        <a class="btn" href="{{ url_for('doar_online') }}" style="margin-top:16px;">Tentar novamente</a>
+    {% elif tipo == "pagamento_pendente" %}
+        <h2>⏳ Pagamento pendente</h2>
+        <p>Seu pagamento está sendo processado. Você receberá uma confirmação em breve.</p>
+    {% elif tipo == "voluntario" %}
+        <h2>✅ Cadastro realizado!</h2>
+        <p>Obrigado por se cadastrar como voluntário. Entraremos em contato em breve!</p>
+    {% elif tipo == "doacao" %}
+        <h2>✅ Doação registrada!</h2>
+        <p>Recebemos seu registro de doação. Muito obrigado pelo apoio!</p>
+    {% else %}
+        <h2>✅ Registro concluído!</h2>
+        <p>Sua ação foi registrada com sucesso.</p>
+    {% endif %}
+
+    <div class="acoes" style="justify-content:center;margin-top:24px;">
+        <a class="btn" href="{{ url_for('index') }}">Voltar ao início</a>
+        <a class="btn secundario" href="{{ url_for('doacao') }}">Fazer outra doação</a>
+    </div>
+</section>
+{% endblock %}

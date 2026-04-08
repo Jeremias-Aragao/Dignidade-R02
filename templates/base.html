@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dignidade em Ação R01</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dignidade">
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+</head>
+<body>
+    <header class="topo">
+        <div class="container">
+            <h1>DIGNIDADE EM AÇÃO</h1>
+            <p class="subtitulo">Plataforma digital de apoio às ações sociais do Instituto Pelo Bem</p>
+
+            <nav class="menu">
+                <a href="{{ url_for('index') }}">Início</a>
+                <a href="{{ url_for('detalhes') }}">Projeto</a>
+                <a href="{{ url_for('voluntario') }}">Seja voluntário</a>
+                <a href="{{ url_for('doacao') }}">Doações</a>
+                <a href="{{ url_for('doar_online') }}">💳 Pagar Online</a>
+                <a href="{{ url_for('admin') }}">Painel</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for categoria, mensagem in messages %}
+                    <div class="alerta {{ categoria }}">{{ mensagem }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="rodape">
+        <div class="container">
+            <p>Projeto Interdisciplinar 2026.1 • Extensão + UX/UI</p>
+        </div>
+    </footer>
+
+    <!-- Banner de instalação PWA -->
+    <div id="pwa-banner" style="display:none;" class="pwa-banner">
+        <span>📱 Instale o app para usar sem o navegador!</span>
+        <button id="pwa-install-btn" class="btn pwa-btn">Instalar</button>
+        <button id="pwa-dismiss-btn" class="btn secundario pwa-btn">Agora não</button>
+    </div>
+
+    <script>
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                .then(reg => console.log('SW registrado:', reg.scope))
+                .catch(err => console.warn('SW falhou:', err));
+        });
+    }
+
+    // Banner de instalação PWA
+    let deferredPrompt;
+    const banner = document.getElementById('pwa-banner');
+    const installBtn = document.getElementById('pwa-install-btn');
+    const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!localStorage.getItem('pwa-dismissed')) {
+            banner.style.display = 'flex';
+        }
+    });
+
+    installBtn && installBtn.addEventListener('click', () => {
+        banner.style.display = 'none';
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(choice => {
+            deferredPrompt = null;
+        });
+    });
+
+    dismissBtn && dismissBtn.addEventListener('click', () => {
+        banner.style.display = 'none';
+        localStorage.setItem('pwa-dismissed', '1');
+    });
+
+    window.addEventListener('appinstalled', () => {
+        banner.style.display = 'none';
+        deferredPrompt = null;
+    });
+    </script>
+</body>
+</html>

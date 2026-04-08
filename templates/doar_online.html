@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card form-card">
+    <h2>💳 Doação Online — Mercado Pago</h2>
+    <p>Pague com cartão de crédito, débito, Pix ou boleto. Processamento seguro pelo Mercado Pago.</p>
+
+    <div id="mp-form">
+        <label for="mp-nome">Seu nome *</label>
+        <input type="text" id="mp-nome" placeholder="Nome completo" required>
+
+        <label for="mp-email">E-mail *</label>
+        <input type="email" id="mp-email" placeholder="seu@email.com" required>
+
+        <label for="mp-valor">Valor da doação (R$) *</label>
+        <div class="valor-rapido">
+            <button type="button" class="btn-valor" onclick="setValor(10)">R$ 10</button>
+            <button type="button" class="btn-valor" onclick="setValor(25)">R$ 25</button>
+            <button type="button" class="btn-valor" onclick="setValor(50)">R$ 50</button>
+            <button type="button" class="btn-valor" onclick="setValor(100)">R$ 100</button>
+        </div>
+        <input type="number" id="mp-valor" min="1" step="0.01" placeholder="Ex: 30.00" required>
+
+        <div id="mp-erro" class="alerta erro" style="display:none;"></div>
+
+        <button class="btn mp-pay-btn" id="btn-pagar" onclick="iniciarPagamento()">
+            <span id="btn-texto">Pagar com Mercado Pago</span>
+        </button>
+
+        <p class="mp-seguro">🔒 Ambiente seguro — seus dados são protegidos pelo Mercado Pago</p>
+    </div>
+
+    <div class="mp-logos">
+        <span>Aceitos:</span>
+        <strong>Cartão de Crédito</strong> •
+        <strong>Pix</strong> •
+        <strong>Boleto</strong> •
+        <strong>Débito</strong>
+    </div>
+</section>
+
+<style>
+.valor-rapido { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.btn-valor {
+    padding: 8px 16px; border: 2px solid #0f766e; background: white;
+    color: #0f766e; border-radius: 8px; cursor: pointer; font-weight: 600;
+    transition: all .2s;
+}
+.btn-valor:hover, .btn-valor.ativo { background: #0f766e; color: white; }
+.mp-pay-btn {
+    background: linear-gradient(135deg, #009ee3, #0077c8);
+    font-size: 1.1rem; padding: 14px 24px; width: 100%; margin-top: 8px;
+}
+.mp-pay-btn:disabled { opacity: .6; cursor: not-allowed; }
+.mp-seguro { text-align: center; color: #555; font-size: .85rem; margin-top: 10px; }
+.mp-logos { margin-top: 20px; color: #666; font-size: .9rem; text-align: center; }
+</style>
+
+<script>
+function setValor(v) {
+    document.getElementById('mp-valor').value = v;
+    document.querySelectorAll('.btn-valor').forEach(b => b.classList.remove('ativo'));
+    event.target.classList.add('ativo');
+}
+
+async function iniciarPagamento() {
+    const nome = document.getElementById('mp-nome').value.trim();
+    const email = document.getElementById('mp-email').value.trim();
+    const valor = parseFloat(document.getElementById('mp-valor').value);
+    const erroEl = document.getElementById('mp-erro');
+    const btn = document.getElementById('btn-pagar');
+
+    erroEl.style.display = 'none';
+
+    if (!nome || !email || !valor || valor < 1) {
+        erroEl.textContent = 'Preencha todos os campos corretamente.';
+        erroEl.style.display = 'block';
+        return;
+    }
+
+    btn.disabled = true;
+    document.getElementById('btn-texto').textContent = 'Aguarde...';
+
+    try {
+        const resp = await fetch('/criar-preferencia-mp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nome, email, valor })
+        });
+        const data = await resp.json();
+
+        if (data.link) {
+            window.location.href = data.link;
+        } else {
+            throw new Error(data.erro || 'Erro ao criar preferência.');
+        }
+    } catch (err) {
+        erroEl.textContent = 'Erro ao conectar com Mercado Pago: ' + err.message;
+        erroEl.style.display = 'block';
+        btn.disabled = false;
+        document.getElementById('btn-texto').textContent = 'Pagar com Mercado Pago';
+    }
+}
+</script>
+{% endblock %}

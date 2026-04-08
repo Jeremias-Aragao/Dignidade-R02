@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card destaque">
+    <h2>Painel Administrativo</h2>
+    <p>Total de voluntários: <strong>{{ total_voluntarios }}</strong> &nbsp;|&nbsp; Total de doações: <strong>{{ total_doacoes }}</strong></p>
+    <div class="acoes">
+        <a class="btn secundario" href="{{ url_for('relatorio_financeiro') }}">Relatório Financeiro</a>
+        <a class="btn secundario" href="{{ url_for('relatorio_geral') }}">Relatório Geral</a>
+    </div>
+</section>
+
+<!-- EXPORTAÇÃO DE DADOS -->
+<section class="card">
+    <h3>📥 Exportar Dados</h3>
+    <p style="margin-bottom:14px;color:#555;">Baixe os dados cadastrados em CSV (compatível com Excel) ou JSON.</p>
+    <div class="export-grid">
+        <div class="export-box">
+            <strong>Todos os dados</strong>
+            <div class="export-btns">
+                <a class="btn export-btn" href="{{ url_for('exportar_dados', formato='csv', tabela='todos') }}">⬇ CSV</a>
+                <a class="btn export-btn secundario" href="{{ url_for('exportar_dados', formato='json', tabela='todos') }}">⬇ JSON</a>
+            </div>
+        </div>
+        <div class="export-box">
+            <strong>Só voluntários</strong>
+            <div class="export-btns">
+                <a class="btn export-btn" href="{{ url_for('exportar_dados', formato='csv', tabela='voluntarios') }}">⬇ CSV</a>
+                <a class="btn export-btn secundario" href="{{ url_for('exportar_dados', formato='json', tabela='voluntarios') }}">⬇ JSON</a>
+            </div>
+        </div>
+        <div class="export-box">
+            <strong>Só doações</strong>
+            <div class="export-btns">
+                <a class="btn export-btn" href="{{ url_for('exportar_dados', formato='csv', tabela='doacoes') }}">⬇ CSV</a>
+                <a class="btn export-btn secundario" href="{{ url_for('exportar_dados', formato='json', tabela='doacoes') }}">⬇ JSON</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h3>Voluntários cadastrados</h3>
+    <div class="tabela-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>Telefone</th>
+                    <th>E-mail</th>
+                    <th>Tipo de ajuda</th>
+                    <th>Disponibilidade</th>
+                    <th>Observação</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in voluntarios %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ v.nome }}</td>
+                    <td>{{ v.telefone }}</td>
+                    <td>{{ v.email or '—' }}</td>
+                    <td>{{ v.tipo_ajuda }}</td>
+                    <td>{{ v.disponibilidade }}</td>
+                    <td>{{ v.observacao or '—' }}</td>
+                    <td>{{ v.created_at[:10] if v.created_at else '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">Nenhum voluntário cadastrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <h3>Doações registradas</h3>
+    <div class="tabela-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>Contato</th>
+                    <th>Tipo</th>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Comprovante</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in doacoes %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ d.nome }}</td>
+                    <td>{{ d.contato }}</td>
+                    <td>{{ d.tipo_doacao }}</td>
+                    <td>{{ d.descricao }}</td>
+                    <td>
+                        {% if d.valor %}
+                            R$ {{ "%.2f"|format(d.valor|float) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if d.url_comprovante %}
+                            <a href="{{ d.url_comprovante }}" target="_blank">Ver</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ d.created_at[:10] if d.created_at else '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">Nenhuma doação registrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<style>
+.export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.export-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+.export-box strong { display: block; margin-bottom: 12px; color: #1f2937; }
+.export-btns { display: flex; gap: 8px; }
+.export-btn { font-size: .85rem; padding: 8px 14px; }
+</style>
+{% endblock %}
